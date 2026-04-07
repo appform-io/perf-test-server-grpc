@@ -21,17 +21,17 @@ type PerfTestServer struct {
 	perftestv1.UnimplementedPerfTestServiceServer
 
 	nolog      bool
-	healthCtr  atomic.Int32 // counts HealthCheck invocations; incremented before comparison
+	healthCtr  atomic.Int32 // incremented before comparison
 	maxHealthy int32        // first maxHealthy calls return healthy; default 3
 
-	files fs.ReadFileFS // sub-FS rooted at the embedded testfiles directory
+	files fs.ReadFileFS
 }
 
 // New creates a new PerfTestServer.
 func New(nolog bool, maxHealthy int32) *PerfTestServer {
 	sub, err := fs.Sub(embeddedFiles, "testfiles")
 	if err != nil {
-		// This should never happen since the directory is embedded at build time.
+		// Should never happen: directory is embedded at build time.
 		panic("embedded testfiles directory not found: " + err.Error())
 	}
 	return &PerfTestServer{
@@ -66,7 +66,6 @@ func (s *PerfTestServer) HealthCheck(_ context.Context, _ *perftestv1.HealthChec
 // GetFile returns the contents of a file from the embedded testfiles directory.
 // Path traversal is prevented via filepath.Base.
 func (s *PerfTestServer) GetFile(_ context.Context, req *perftestv1.GetFileRequest) (*perftestv1.GetFileResponse, error) {
-	// Sanitise: accept only the base file name to prevent path traversal.
 	name := filepath.Base(req.GetName())
 	if name == "." || name == "/" {
 		return nil, status.Error(codes.InvalidArgument, "invalid file name")

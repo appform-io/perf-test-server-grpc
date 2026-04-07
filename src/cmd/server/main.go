@@ -18,7 +18,6 @@ import (
 )
 
 func main() {
-	// ── Environment variables ────────────────────────────────────────────────
 	port := envOr("PORT", "8000")
 
 	nolog := os.Getenv("NOLOG") != ""
@@ -37,7 +36,6 @@ func main() {
 		}
 	}
 
-	// ── DIE_FAST: sleep then exit (must happen before server starts) ─────────
 	if dieFast := os.Getenv("DIE_FAST"); dieFast != "" {
 		secs, _ := strconv.Atoi(dieFast)
 		fmt.Printf("Will sleep for %d seconds\n", secs)
@@ -46,31 +44,25 @@ func main() {
 		os.Exit(-1)
 	}
 
-	// ── Startup banner ───────────────────────────────────────────────────────
 	fmt.Println("perf-test-server-grpc starting")
 	fmt.Printf("Cores: %d\n", cores)
 	fmt.Printf("Port: %s\n", port)
 	fmt.Printf("NOLOG: %v\n", nolog)
 	fmt.Printf("HEALTHCOUNT: %d\n", maxHealthy)
 
-	// ── gRPC server options ──────────────────────────────────────────────────
 	var opts []grpc.ServerOption
 	if !nolog {
-		// Install access-logging interceptor when NOLOG is not set.
-		// The interceptor itself always skips the PingNoLog RPC.
 		opts = append(opts, grpc.UnaryInterceptor(server.LoggingInterceptor))
 	}
 
 	grpcServer := grpc.NewServer(opts...)
 
-	// Register the PerfTestService implementation.
 	svc := server.New(nolog, maxHealthy)
 	perftestv1.RegisterPerfTestServiceServer(grpcServer, svc)
 
-	// Register gRPC reflection so grpcurl works without a local .proto file.
+	// Enable gRPC reflection so grpcurl works without a local .proto file.
 	reflection.Register(grpcServer)
 
-	// ── Graceful shutdown ────────────────────────────────────────────────────
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	go func() {
@@ -79,7 +71,6 @@ func main() {
 		grpcServer.GracefulStop()
 	}()
 
-	// ── Start listener ───────────────────────────────────────────────────────
 	lis, err := net.Listen("tcp", ":"+port)
 	if err != nil {
 		slog.Error("failed to listen", "error", err)

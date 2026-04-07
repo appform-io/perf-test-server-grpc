@@ -11,20 +11,17 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// noLogMethod is the full gRPC method name for PingNoLog.
-// It is ALWAYS excluded from access logging, regardless of the NOLOG setting.
+// noLogMethod is the full gRPC method name for PingNoLog, always excluded from access logging.
 const noLogMethod = "/perftest.v1.PerfTestService/PingNoLog"
 
 // LoggingInterceptor is a gRPC unary server interceptor that logs each request.
-// It is installed only when the NOLOG environment variable is not set.
-// Even when installed, it always skips logging for the PingNoLog RPC.
+// It is installed only when NOLOG is unset, and always skips PingNoLog.
 func LoggingInterceptor(
 	ctx context.Context,
 	req interface{},
 	info *grpc.UnaryServerInfo,
 	handler grpc.UnaryHandler,
 ) (interface{}, error) {
-	// PingNoLog is unconditionally excluded from logging.
 	if info.FullMethod == noLogMethod {
 		return handler(ctx, req)
 	}
