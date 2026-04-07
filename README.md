@@ -35,7 +35,7 @@ Proto: [`proto/perftest/v1/perftest.proto`](proto/perftest/v1/perftest.proto)
 |----------|---------|-------------|
 | `PORT` | `8000` | TCP port to listen on. |
 | `CORES` | system CPU count | Printed at startup (informational). |
-| `NOLOG` | _(unset)_ | Set to any non-empty value to disable access logging entirely. |
+| `NOLOG` | _(unset)_ | Set to any non-empty value (e.g. `1`) to disable access logging entirely. |
 | `HEALTHCOUNT` | `3` | Number of healthy `HealthCheck` responses before switching to unhealthy. |
 | `DIE_FAST` | _(unset)_ | Set to an integer N: sleep N seconds then exit with code -1. Useful for testing crash recovery. |
 
@@ -91,9 +91,14 @@ PORT=9001 HEALTHCOUNT=10 ./perf-test-server-grpc
 ### Docker
 
 ```bash
+# Default: logging enabled, port 8000
 docker run --rm -p 8000:8000 perf-test-server-grpc
-# with NOLOG disabled (logging on):
-docker run --rm -p 8000:8000 -e NOLOG="" perf-test-server-grpc
+
+# Disable access logging:
+docker run --rm -p 8000:8000 -e NOLOG=1 perf-test-server-grpc
+
+# Custom port:
+docker run --rm -p 9001:9001 -e PORT=9001 perf-test-server-grpc
 ```
 
 ---
