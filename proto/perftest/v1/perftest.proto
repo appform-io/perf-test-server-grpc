@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package perftest.v1;
+
+option go_package = "github.com/appform-io/perf-test-server-grpc/src/gen/perftest/v1;perftestv1";
+
+// PerfTestService provides RPCs for performance testing.
+// It mirrors the behaviour of the HTTP perf-test-server:
+//   Ping        → GET /          (logging controlled by NOLOG env var)
+//   PingNoLog   → GET /nolog     (logging always suppressed)
+//   HealthCheck → GET /unhealthy (returns Internal after maxHealthy calls)
+//   GetFile     → GET /files/:name
+service PerfTestService {
+  // Ping returns a simple "Hello World!" message.
+  // Logging is controlled by the server's NOLOG setting.
+  rpc Ping(PingRequest) returns (PingResponse);
+
+  // PingNoLog returns "Hello World!" but is NEVER logged,
+  // regardless of the NOLOG environment variable setting.
+  rpc PingNoLog(PingRequest) returns (PingResponse);
+
+  // HealthCheck returns healthy for the first HEALTHCOUNT calls (default 3),
+  // and returns codes.Internal for all subsequent calls.
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+
+  // GetFile returns the contents of a file from the embedded testfiles directory.
+  // The file name field should be just the file name (e.g. "test.txt").
+  rpc GetFile(GetFileRequest) returns (GetFileResponse);
+}
+
+message PingRequest {}
+
+message PingResponse {
+  string message = 1;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  bool   healthy = 1;
+  string message = 2;
+}
+
+message GetFileRequest {
+  // name is the filename to retrieve, e.g. "test.txt"
+  string name = 1;
+}
+
+message GetFileResponse {
+  bytes  content      = 1;
+  string content_type = 2;
+}

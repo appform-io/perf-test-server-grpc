@@ -1,0 +1,14 @@
+# Compiled binary — built inside Docker, no need to copy from host
+perf-test-server-grpc
+*.exe
+
+# Git history — not needed in the build context
+.git
+
+# IDE and OS artefacts
+.idea
+.vscode
+*.DS_Store
+
+# Test cache
+/tmp

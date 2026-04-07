@@ -1,0 +1,25 @@
+{
+  "name": "PERF_TEST_APP_GRPC",
+  "version": "1",
+  "type": "SERVICE",
+  "executable": {
+    "type": "DOCKER",
+    "url": "ghcr.io/appform-io/perf-test-server-grpc:latest",
+    "dockerPullTimeout": "100 seconds"
+  },
+  "exposedPorts": [
+    {
+      "name": "main",
+      "port": 9000,
+      "type": "TCP"
+    }
+  ],
+  "resources": [
+    { "type": "CPU",    "count": 2 },
+    { "type": "MEMORY", "sizeInMB": 256 }
+  ],
+  "placementPolicy": { "type": "ANY" },
+  "env": {
+    "NOLOG": "1"
+  }
+}
