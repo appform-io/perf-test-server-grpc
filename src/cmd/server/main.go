@@ -19,7 +19,7 @@ import (
 
 func main() {
 	// ── Environment variables ────────────────────────────────────────────────
-	port := envOr("PORT", "9000")
+	port := envOr("PORT", "8000")
 
 	nolog := os.Getenv("NOLOG") != ""
 

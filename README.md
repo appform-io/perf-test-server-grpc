@@ -33,7 +33,7 @@ Proto: [`proto/perftest/v1/perftest.proto`](proto/perftest/v1/perftest.proto)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PORT` | `9000` | TCP port to listen on. |
+| `PORT` | `8000` | TCP port to listen on. |
 | `CORES` | system CPU count | Printed at startup (informational). |
 | `NOLOG` | _(unset)_ | Set to any non-empty value to disable access logging entirely. |
 | `HEALTHCOUNT` | `3` | Number of healthy `HealthCheck` responses before switching to unhealthy. |
@@ -91,9 +91,9 @@ PORT=9001 HEALTHCOUNT=10 ./perf-test-server-grpc
 ### Docker
 
 ```bash
-docker run --rm -p 9000:9000 perf-test-server-grpc
+docker run --rm -p 8000:8000 perf-test-server-grpc
 # with NOLOG disabled (logging on):
-docker run --rm -p 9000:9000 -e NOLOG="" perf-test-server-grpc
+docker run --rm -p 8000:8000 -e NOLOG="" perf-test-server-grpc
 ```
 
 ---
@@ -102,16 +102,16 @@ docker run --rm -p 9000:9000 -e NOLOG="" perf-test-server-grpc
 
 ```bash
 # Ping
-grpcurl -plaintext localhost:9000 perftest.v1.PerfTestService/Ping
+grpcurl -plaintext localhost:8000 perftest.v1.PerfTestService/Ping
 
 # PingNoLog (never produces access-log entries)
-grpcurl -plaintext localhost:9000 perftest.v1.PerfTestService/PingNoLog
+grpcurl -plaintext localhost:8000 perftest.v1.PerfTestService/PingNoLog
 
 # HealthCheck (call 4+ times to observe the unhealthy response)
-grpcurl -plaintext localhost:9000 perftest.v1.PerfTestService/HealthCheck
+grpcurl -plaintext localhost:8000 perftest.v1.PerfTestService/HealthCheck
 
 # GetFile
-grpcurl -plaintext -d '{"name": "test.txt"}' localhost:9000 perftest.v1.PerfTestService/GetFile
+grpcurl -plaintext -d '{"name": "test.txt"}' localhost:8000 perftest.v1.PerfTestService/GetFile
 ```
 
 ---
@@ -124,14 +124,14 @@ ghz --insecure \
   --proto proto/perftest/v1/perftest.proto \
   --call perftest.v1.PerfTestService.Ping \
   -n 1000000 -c 100 \
-  localhost:9000
+  localhost:8000
 
 # PingNoLog — zero-logging baseline
 ghz --insecure \
   --proto proto/perftest/v1/perftest.proto \
   --call perftest.v1.PerfTestService.PingNoLog \
   -n 1000000 -c 100 \
-  localhost:9000
+  localhost:8000
 
 # GetFile
 ghz --insecure \
@@ -139,7 +139,7 @@ ghz --insecure \
   --call perftest.v1.PerfTestService.GetFile \
   -d '{"name":"test.txt"}' \
   -n 100000 -c 50 \
-  localhost:9000
+  localhost:8000
 ```
 
 ---
